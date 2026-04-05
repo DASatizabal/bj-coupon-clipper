@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BJ's Coupon Clipper</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      line-height: 1.6;
+      padding: 0 16px 60px;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 0 32px;
+      border-bottom: 1px solid #2a2a3e;
+      margin-bottom: 40px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #999;
+      font-size: 1.05rem;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    section {
+      margin-bottom: 40px;
+    }
+    section h2 {
+      font-size: 1.3rem;
+      color: #fff;
+      margin-bottom: 16px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #2a2a3e;
+    }
+    section h3 {
+      font-size: 1.05rem;
+      color: #ccc;
+      margin: 20px 0 10px;
+    }
+
+    ol, ul {
+      padding-left: 24px;
+      margin-bottom: 12px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+
+    a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Bookmarklet drag button */
+    .bookmarklet-link {
+      display: inline-block;
+      background: #e21836;
+      color: #fff !important;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none !important;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 4px 16px rgba(226, 24, 54, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .bookmarklet-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(226, 24, 54, 0.4);
+      text-decoration: none !important;
+    }
+    .bookmarklet-link:active {
+      cursor: grabbing;
+    }
+
+    .install-box {
+      background: #1a1a2e;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 12px 0;
+    }
+
+    /* Copy button */
+    .copy-btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover {
+      background: #1d4ed8;
+    }
+    .copy-btn.copied {
+      background: #16a34a;
+    }
+
+    /* Troubleshooting */
+    dt {
+      font-weight: 600;
+      color: #fff;
+      margin-top: 12px;
+    }
+    dd {
+      color: #aaa;
+      margin-left: 16px;
+      margin-bottom: 8px;
+    }
+
+    /* Source code block */
+    .source-wrap {
+      background: #111;
+      border: 1px solid #2a2a3e;
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 400px;
+      padding: 16px;
+    }
+    .source-wrap pre {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #aaa;
+      white-space: pre;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+
+    footer {
+      text-align: center;
+      color: #555;
+      font-size: 0.85rem;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #1a1a2e;
+    }
+
+    .step-num {
+      display: inline-block;
+      background: #2a2a3e;
+      color: #60a5fa;
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 24px;
+      margin-right: 6px;
+    }
+
+    .note {
+      background: #1a1a2e;
+      border-left: 3px solid #facc15;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      color: #ccc;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>BJ's Coupon Clipper</h1>
+  <p>Clip all your BJ's Wholesale digital coupons with one click.</p>
+</header>
+
+<main>
+
+  <!-- ── Installation ── -->
+  <section>
+    <h2>Install</h2>
+
+    <h3>Desktop (Chrome, Edge, Firefox)</h3>
+    <div class="install-box">
+      <p style="margin-bottom:14px">Drag this button to your bookmarks bar:</p>
+      <p><a id="bookmarklet-drag" class="bookmarklet-link" href="#">Clip BJ's Coupons</a></p>
+      <p style="margin-top:12px;color:#888;font-size:0.85rem">
+        Or right-click the button &rarr; "Bookmark this link"
+      </p>
+    </div>
+
+    <h3>Android (Chrome)</h3>
+    <div class="install-box">
+      <ol>
+        <li>Tap the button below to copy the bookmarklet code</li>
+        <li>Bookmark any page in Chrome (tap the star icon)</li>
+        <li>Edit the bookmark: change the name to <strong>BJs Clip</strong></li>
+        <li>Replace the URL with the copied code (long-press the URL field &rarr; Paste)</li>
+      </ol>
+      <p style="margin:14px 0 8px">
+        <button id="copy-btn" class="copy-btn" onclick="copyBookmarklet()">Copy Bookmarklet Code</button>
+      </p>
+      <div class="note">
+        <strong>Tip:</strong> If Android removes the <code>javascript:</code> prefix when you paste,
+        type it back manually at the start of the URL.
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Usage ── -->
+  <section>
+    <h2>How to Use</h2>
+    <ol>
+      <li>Go to <a href="https://www.bjs.com/myCoupons" target="_blank">bjs.com/myCoupons</a></li>
+      <li>Log in to your BJ's account if you haven't already</li>
+      <li><strong>Desktop:</strong> Click the "Clip BJ's Coupons" bookmark in your bookmarks bar</li>
+      <li><strong>Android:</strong> Type "BJs Clip" in the address bar and select it from suggestions</li>
+      <li>Watch the progress overlay &mdash; it scrolls to load all coupons, then clips each one</li>
+      <li>Wait for the "Done" message with your total count</li>
+    </ol>
+    <div class="note">
+      <strong>Timing:</strong> About 0.6&ndash;0.7 seconds per coupon. 200 coupons takes ~2.5 minutes.
+      You can click the &times; button on the overlay to cancel at any time.
+    </div>
+  </section>
+
+  <!-- ── Troubleshooting ── -->
+  <section>
+    <h2>Troubleshooting</h2>
+    <dl>
+      <dt>"No coupons to clip"</dt>
+      <dd>All coupons may already be clipped. Try refreshing the page. If new coupons were just released,
+          make sure you're on the correct tab (Available, not Clipped).</dd>
+
+      <dt>Stops partway through</dt>
+      <dd>BJ's may have rate-limited the session. Wait a minute, refresh the page, and run the bookmarklet
+          again. Already-clipped coupons will be automatically skipped.</dd>
+
+      <dt>Nothing happens at all</dt>
+      <dd>Make sure you're on <code>bjs.com/myCoupons</code> and logged in. Check that the bookmark
+          URL starts with <code>javascript:</code></dd>
+
+      <dt>Page layout changed / selectors broken</dt>
+      <dd>BJ's occasionally updates their website. Open the browser console (F12) for diagnostic info
+          that helps identify the new button selectors. The source code below can be updated with
+          new selectors.</dd>
+    </dl>
+  </section>
+
+  <!-- ── Source Code ── -->
+  <section>
+    <h2>Source Code</h2>
+    <p style="margin-bottom:12px;color:#888">Full unminified source for transparency. The bookmarklet is a minified version of this code.</p>
+    <div class="source-wrap">
+      <pre id="source-code"></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Not affiliated with BJ's Wholesale Club. For personal use. Use at your own discretion.</p>
+</footer>
+
+<!--
+  Bookmarklet source embedded as text (not executed).
+  The <script> below reads this, minifies it, and builds the javascript: URI.
+-->
+<script id="bookmarklet-source" type="text/plain">
+(async function BJCouponClipper() {
+  'use strict';
+  if (window.__bjClipperRunning) {
+    alert("BJ's Coupon Clipper is already running!");
+    return;
+  }
+  window.__bjClipperRunning = true;
+  if (!location.hostname.includes('bjs.com')) {
+    alert('Please navigate to bjs.com/myCoupons first.');
+    window.__bjClipperRunning = false;
+    return;
+  }
+  var CLICK_DELAY_MIN = 555;
+  var CLICK_DELAY_MAX = 707;
+  var SCROLL_DELAY = 300;
+  var SCROLL_STEP = 1000;
+  var STABLE_THRESHOLD = 2;
+  var MAX_SCROLL_MS = 20000;
+  var MAX_PASSES = 3;
+  var CLIP_SELECTORS = [
+    '[data-auto-data="coupon_ClipToCard"]',
+    '[name="clipToCard"]',
+    '[data-automation-id="clipCoupon"]',
+    '.clip-coupon-btn',
+    '.coupon-clip-btn'
+  ];
+  var COUNT_SELECTOR = '[data-auto-data="coupon_categoryFilteredCouponCnt"]';
+  var sleep = function(ms) { return new Promise(function(r) { setTimeout(r, ms); }); };
+  var randomDelay = function() { return CLICK_DELAY_MIN + Math.random() * (CLICK_DELAY_MAX - CLICK_DELAY_MIN); };
+  function findClipButtons() {
+    for (var i = 0; i < CLIP_SELECTORS.length; i++) {
+      var btns = document.querySelectorAll(CLIP_SELECTORS[i]);
+      if (btns.length > 0) return { list: Array.from(btns), sel: CLIP_SELECTORS[i] };
+    }
+    var all = Array.from(document.querySelectorAll('button'));
+    var textBtns = all.filter(function(b) {
+      var t = b.textContent.trim().toLowerCase();
+      return t === 'clip' || t === 'clip coupon' || t === 'clip to card';
+    });
+    return { list: textBtns, sel: textBtns.length ? 'text-match' : null };
+  }
+  function getTotalCount() {
+    var el = document.querySelector(COUNT_SELECTOR);
+    if (el) { var m = el.textContent.match(/(\d+)/); if (m) return +m[1]; }
+    return null;
+  }
+  var cancelled = false;
+  var old = document.getElementById('__bj-clipper-overlay');
+  if (old) old.remove();
+  var ov = document.createElement('div');
+  ov.id = '__bj-clipper-overlay';
+  ov.style.cssText = 'position:fixed;bottom:20px;right:20px;width:320px;background:#1a1a2e;color:#eee;border-radius:12px;padding:16px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:14px;z-index:999999;box-shadow:0 8px 32px rgba(0,0,0,0.3);line-height:1.5';
+  ov.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:15px">BJ\'s Coupon Clipper</strong><button id="__bj-clipper-cancel" style="background:none;border:none;color:#888;font-size:20px;cursor:pointer;padding:0 4px;line-height:1">\u00d7</button></div><div id="__bj-clipper-status" style="margin-bottom:6px;color:#ccc">Initializing...</div><div id="__bj-clipper-progress" style="margin-bottom:8px;font-weight:600;display:none"></div><div style="background:#333;border-radius:6px;height:8px;overflow:hidden;margin-bottom:6px"><div id="__bj-clipper-bar" style="background:#e21836;height:100%;width:0%;border-radius:6px;transition:width 0.3s ease"></div></div><div id="__bj-clipper-selector" style="font-size:11px;color:#666;display:none"></div>';
+  document.body.appendChild(ov);
+  var stEl = document.getElementById('__bj-clipper-status');
+  var prEl = document.getElementById('__bj-clipper-progress');
+  var brEl = document.getElementById('__bj-clipper-bar');
+  var slEl = document.getElementById('__bj-clipper-selector');
+  var cnBtn = document.getElementById('__bj-clipper-cancel');
+  cnBtn.addEventListener('click', function() { cancelled = true; });
+  function setStatus(t) { stEl.textContent = t; }
+  function setProgress(n, total) {
+    prEl.style.display = 'block';
+    prEl.textContent = n + ' of ' + total + ' clipped';
+    brEl.style.width = Math.min(100, Math.round(n / total * 100)) + '%';
+  }
+  function showDone(c, s, f) {
+    stEl.innerHTML = '<span style="color:#4ade80">\u2714</span> Done!';
+    prEl.style.display = 'block';
+    var m = c + ' coupon' + (c !== 1 ? 's' : '') + ' clipped';
+    if (s > 0) m += ', ' + s + ' skipped';
+    if (f > 0) m += ', ' + f + ' failed';
+    prEl.textContent = m;
+    brEl.style.width = '100%';
+    brEl.style.background = '#4ade80';
+    cnBtn.textContent = '\u2715';
+    cnBtn.onclick = function() { ov.remove(); };
+  }
+  function showError(msg) {
+    stEl.innerHTML = '<span style="color:#f87171">\u2718</span> ' + msg;
+    brEl.style.width = '100%';
+    brEl.style.background = '#f87171';
+    cnBtn.textContent = '\u2715';
+    cnBtn.onclick = function() { ov.remove(); };
+  }
+  try {
+    setStatus('Scrolling to load all coupons...');
+    var prevCount = 0, stableN = 0, t0 = Date.now();
+    while (stableN < STABLE_THRESHOLD && !cancelled) {
+      if (Date.now() - t0 > MAX_SCROLL_MS) {
+        setStatus('Scroll timeout \u2014 proceeding with loaded coupons');
+        break;
+      }
+      window.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' });
+      await sleep(SCROLL_DELAY);
+      var cur = findClipButtons().list.length;
+      if (cur === prevCount) stableN++;
+      else { stableN = 0; prevCount = cur; }
+      setStatus('Loading coupons... (' + cur + ' found)');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await sleep(500);
+    if (cancelled) { setStatus('Cancelled'); window.__bjClipperRunning = false; return; }
+    var clipped = 0, skipped = 0, failed = 0;
+    for (var pass = 0; pass < MAX_PASSES && !cancelled; pass++) {
+      var result = findClipButtons();
+      var list = result.list;
+      var sel = result.sel;
+      if (list.length === 0) break;
+      if (pass === 0 && sel) {
+        slEl.style.display = 'block';
+        slEl.textContent = 'Selector: ' + sel;
+      }
+      var total = getTotalCount() || (clipped + list.length);
+      for (var i = 0; i < list.length; i++) {
+        if (cancelled) break;
+        var btn = list[i];
+        if (!document.body.contains(btn) || btn.disabled || btn.getAttribute('aria-disabled') === 'true') {
+          skipped++;
+          continue;
+        }
+        btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await sleep(150);
+        try {
+          btn.click();
+          clipped++;
+        } catch (_e) {
+          try {
+            btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+            clipped++;
+          } catch (_e2) {
+            failed++;
+          }
+        }
+        setProgress(clipped, total);
+        setStatus('Clipping coupon ' + clipped + ' of ' + total + '...');
+        await sleep(randomDelay());
+      }
+      if (pass < MAX_PASSES - 1) await sleep(2000);
+    }
+    if (cancelled) {
+      showDone(clipped, skipped, failed);
+      stEl.innerHTML = '<span style="color:#facc15">\u25A0</span> Stopped early';
+    } else if (clipped === 0 && failed === 0) {
+      showError('No coupons to clip. All may already be clipped, or the page layout changed.');
+      console.log('[BJ Clipper] Diagnostics:');
+      console.log('  URL:', location.href);
+      console.log('  Total <button> elements:', document.querySelectorAll('button').length);
+      Array.from(document.querySelectorAll('button')).slice(0, 5).forEach(function(b, i) {
+        console.log('  Button ' + i + ':', b.textContent.trim().substring(0, 60),
+          '| classes:', b.className, '| name:', b.name,
+          '| data-auto-data:', b.getAttribute('data-auto-data'));
+      });
+    } else {
+      showDone(clipped, skipped, failed);
+    }
+  } catch (err) {
+    showError('Error: ' + err.message);
+    console.error('[BJ Clipper] Error:', err);
+  } finally {
+    window.__bjClipperRunning = false;
+  }
+})();
+</script>
+
+<script>
+// ── Build bookmarklet URI from embedded source ──
+(function() {
+  var sourceEl = document.getElementById('bookmarklet-source');
+  var source = sourceEl.textContent.trim();
+
+  // Display full source in the code block
+  document.getElementById('source-code').textContent = source;
+
+  // Minify: strip comments, collapse whitespace
+  var minified = source
+    .replace(/\/\/.*$/gm, '')     // remove single-line comments
+    .replace(/\/\*[\s\S]*?\*\//g, '') // remove multi-line comments
+    .replace(/\s*\n\s*/g, ' ')   // collapse newlines
+    .replace(/  +/g, ' ')        // collapse multiple spaces
+    .trim();
+
+  var bookmarkletURI = 'javascript:' + encodeURIComponent(minified);
+
+  // Set the drag link
+  document.getElementById('bookmarklet-drag').href = bookmarkletURI;
+
+  // Copy to clipboard for Android
+  window.copyBookmarklet = function() {
+    var btn = document.getElementById('copy-btn');
+    navigator.clipboard.writeText(bookmarkletURI).then(function() {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy Bookmarklet Code';
+        btn.classList.remove('copied');
+      }, 2500);
+    }).catch(function() {
+      // Fallback for older browsers or file:// context
+      var ta = document.createElement('textarea');
+      ta.value = bookmarkletURI;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy Bookmarklet Code';
+        btn.classList.remove('copied');
+      }, 2500);
+    });
+  };
+})();
+</script>
+
+</body>
+</html>
